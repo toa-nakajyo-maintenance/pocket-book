@@ -1,12 +1,14 @@
-// ポケットブック Service Worker v15
-const CACHE = 'pocketbook-v15';
+// ポケットブック Service Worker v18
+const CACHE = 'pocketbook-v18';
 const ASSETS = [
   './',
   './index.html',
+  './vbelt-tension.js',
   './gasket-torque.js',
   './oil-seal.js',
   './bearing-search.js',
   './shindashi.js',
+  './shindashi-machine.jpg',
   './manifest.json',
   './app-icon-192.png',
   './app-icon-512.png',
@@ -20,8 +22,7 @@ const ASSETS = [
   './flange-mf.jpeg',
   './flange-tg.jpeg',
   './loctite-1.png',
-  './loctite-2.png',
-  './shindashi-machine.jpg'
+  './loctite-2.png'
 ];
 
 self.addEventListener('install', e => {
