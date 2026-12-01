@@ -2414,7 +2414,8 @@
   <div class="page" id="page-tap">
     <div class="page-title">🔧 タップ下穴寸法表</div>
     <div class="tab-bar">
-      <button class="tab-btn active" onclick="switchTab(this,'tap','mc')">M並目</button>
+      <button class="tab-btn active" onclick="switchTab(this,'tap','calc')">下穴計算</button>
+      <button class="tab-btn" onclick="switchTab(this,'tap','mc')">M並目</button>
       <button class="tab-btn" onclick="switchTab(this,'tap','mf')">M細目</button>
       <button class="tab-btn" onclick="switchTab(this,'tap','unc')">UNC</button>
       <button class="tab-btn" onclick="switchTab(this,'tap','unf')">UNF</button>
@@ -2424,8 +2425,11 @@
       <button class="tab-btn" onclick="switchTab(this,'tap','g')">G(PF)</button>
     </div>
 
+    <!-- 下穴計算（中身は tap-calc.js） -->
+    <div class="tab-pane active" id="tap-tab-calc"></div>
+
     <!-- M並目 -->
-    <div class="tab-pane active" id="tap-tab-mc">
+    <div class="tab-pane" id="tap-tab-mc">
       <div class="content-card">
         <div class="card-header">メートルねじ M（並目）　JIS B 0205　単位：mm</div>
         <div class="card-body">
@@ -3982,7 +3986,7 @@ const TAP_MF = [
   ['M12',  1.5,  10.5],
   ['M12',  1.25, 10.8],
   ['M12',  1.0,  11.0],
-  ['M14',  1.5,  12.9],
+  ['M14',  1.5,  12.5],
   ['M14',  1.0,  13.0],
   ['M16',  1.5,  14.5],
   ['M18',  1.5,  16.5],
@@ -4341,6 +4345,7 @@ fitInit();
 <script src="oil-seal.js"></script>
 <script src="bearing-search.js"></script>
 <script src="vbelt-tension.js"></script>
+<script src="tap-calc.js"></script>
 <script>
 // PWA: Service Worker 登録（オフライン対応）
 if ('serviceWorker' in navigator) {
