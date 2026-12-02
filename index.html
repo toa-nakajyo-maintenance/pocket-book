@@ -371,6 +371,9 @@
   <div class="nav-item" onclick="showPage('vbelt')" id="nav-vbelt">
     <span class="icon">➰</span><span>Vベルト</span>
   </div>
+  <div class="nav-item" onclick="showPage('hoist')" id="nav-hoist">
+    <span class="icon">🏗</span><span>ホイスト</span>
+  </div>
   <div class="nav-item" onclick="showPage('calc')" id="nav-calc">
     <span class="icon">🧮</span><span>計算機</span>
   </div>
@@ -493,6 +496,11 @@
         <span class="sc-title">Vベルト張力計算</span>
         <span class="sc-sub">たわみ量・たわみ荷重</span>
       </div>
+      <div class="section-card" onclick="showPage('hoist')">
+        <span class="sc-icon">🏗</span>
+        <span class="sc-title">ホイスト点検</span>
+        <span class="sc-sub">ガーター・ブレーキ・ロープ・チェーン・フック</span>
+      </div>
       <div class="section-card" onclick="showPage('calc')">
         <span class="sc-icon">🧮</span>
         <span class="sc-title">配管重量計算機</span>
@@ -517,6 +525,9 @@
 
   <!-- ━━ Vベルト張力計算（中身は vbelt-tension.js） ━━ -->
   <div class="page" id="page-vbelt"></div>
+
+  <!-- ━━ ホイスト点検（中身は hoist-check.js） ━━ -->
+  <div class="page" id="page-hoist"></div>
 
   <!-- ━━ QRコード ━━ -->
   <div class="page" id="page-qr">
@@ -4351,6 +4362,7 @@ fitInit();
 <script src="vbelt-tension.js"></script>
 <script src="tap-calc.js"></script>
 <script src="gear-select.js"></script>
+<script src="hoist-check.js"></script>
 <script>
 // PWA: Service Worker 登録（オフライン対応）
 if ('serviceWorker' in navigator) {
