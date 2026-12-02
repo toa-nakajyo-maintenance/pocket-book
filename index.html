@@ -1643,12 +1643,16 @@
   <div class="page" id="page-gear">
     <div class="page-title">🔧 ギヤプーラ</div>
     <div class="tab-bar">
-      <button class="tab-btn active" onclick="switchTab(this,'gear','spec')">仕様表</button>
+      <button class="tab-btn active" onclick="switchTab(this,'gear','select')">品番選定</button>
+      <button class="tab-btn" onclick="switchTab(this,'gear','spec')">仕様表</button>
       <button class="tab-btn" onclick="switchTab(this,'gear','work')">作業条件表</button>
     </div>
 
-    <!-- 仕様表 -->
-    <div class="tab-pane active" id="gear-tab-spec">
+    <!-- 品番選定（中身は gear-select.js） -->
+    <div class="tab-pane active" id="gear-tab-select"></div>
+
+    <!-- 仕様表（gear-select.js でミスミ掲載値の表に置き換え） -->
+    <div class="tab-pane" id="gear-tab-spec">
       <div class="content-card">
         <div class="card-header">仕様表（単位：mm）</div>
         <div class="card-body">
@@ -4346,6 +4350,7 @@ fitInit();
 <script src="bearing-search.js"></script>
 <script src="vbelt-tension.js"></script>
 <script src="tap-calc.js"></script>
+<script src="gear-select.js"></script>
 <script>
 // PWA: Service Worker 登録（オフライン対応）
 if ('serviceWorker' in navigator) {

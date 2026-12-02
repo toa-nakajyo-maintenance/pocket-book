@@ -1,8 +1,9 @@
-// ポケットブック Service Worker v22
-const CACHE = 'pocketbook-v22';
+// ポケットブック Service Worker v23
+const CACHE = 'pocketbook-v23';
 const ASSETS = [
   './',
   './index.html',
+  './gear-select.js',
   './tap-calc.js',
   './vbelt-tension.js',
   './gasket-torque.js',
