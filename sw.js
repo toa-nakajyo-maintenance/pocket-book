@@ -1,5 +1,5 @@
-// ポケットブック Service Worker v25
-const CACHE = 'pocketbook-v25';
+// ポケットブック Service Worker v26
+const CACHE = 'pocketbook-v26';
 const ASSETS = [
   './',
   './index.html',
