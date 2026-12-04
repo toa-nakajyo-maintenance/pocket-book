@@ -27,8 +27,59 @@ const LBL = {
   flange:{L:'外形',H:'外形（長さ）',J:'取付ボルト穴の間隔',N:'ボルト穴径',A:'全幅',B:'内輪幅',S:'止めねじ位置'},
   other:{B:'内輪幅',S:'止めねじ位置'}
 };
-const COV = {S:'鋼板製カバー付き',SM:'鋼板製カバー付き',C:'鋳鉄製カバー付き',CM:'鋳鉄製カバー付き',CE:'鋳鉄製カバー付き（偏心カラー用）',CME:'鋳鉄製カバー付き（偏心カラー用）'};
+const COV = {S:'鋼板製カバー付き（両側開き・貫通形）',SM:'鋼板製カバー付き（片側閉じ）',C:'鋳鉄製カバー付き（両側開き・貫通形）',CM:'鋳鉄製カバー付き（片側閉じ）',CE:'鋳鉄製カバー付き（偏心カラー用・両側開き）',CME:'鋳鉄製カバー付き（偏心カラー用・片側閉じ）'};
 const fmt = v => v===null||v===undefined||v==='' ? '－' : String(v);
+
+// ── 他メーカー呼び番号対照（旭精工 技術資料「各社呼び番号対照表」ほか販売店資料より）──
+// NTNの形式記号 → [旭精工・不二越, 旧NSK, FYH・Koyo]（null＝該当なし）
+const ALT = {
+  UCHP:['UCPH','UCPH','UCPH'], UCUP:['UCPA','UCPA','UCPA'], UELP:['UGP','EWP','NAP'],
+  UCFA:['UCFA','UCFA','UCFA'], UCFH:['UCFK','UCFK','UCFB'],
+  UELF:['UGF','EWF','NAF'], UELFC:[null,'EWFC','NAFC'], UELFL:['UGFL','EWFL','NAFL'], UELFU:[null,null,'NANF'], UELFLU:[null,null,'NANFL'],
+  UCHB:['UCECH','UCEH','UCHA'],
+  ASPB:['BLLP','UBLP','BLP'], AELPB:[null,'ENLP','ALP'], ASPP:['BPP','UBPP','SBPP'], AELPP:[null,'ENPP','SAPP'], ASRPP:['BPR','UBPPR',null],
+  ASFB:['BLFL','UBLF','BLF'], AELFB:[null,'ENLF','ALF'], ASPF:['BPF','UBPF','SBPF'], ASPFL:['BPFL','UBPFL','SBPFL'], AELPF:[null,'ENPF','SAPF'], AELPFL:[null,'ENPFL','SAPFL']
+};
+const STD = /^U[CK](P|F|FL|FC|FS|T)$/;   // 各社共通の呼び番号（カバー記号だけ違う）
+const MK = ['旭精工・不二越','NSK（旧記号）','FYH・Koyo'];
+function alts(hit, cov){
+  const m = hit.match(/^([A-Z]+?)((?:X|\d)\d{2})$/); if(!m) return null;
+  const pre=m[1], num=m[2], base=pre+num, h=pre.slice(2), fl=/^F/.test(h);
+  if(STD.test(pre)){
+    if(!cov) return {rows:[base,base,base], note:'カバーなしは各社共通の呼び番号（JIS規格で取付寸法が同じ）。NTN・NSKは給油式に「D1」が付く。旭精工・FYHは給油式が標準で記号なし。'};
+    if(cov==='S')  return {rows:[base+'C','Z'+base+'P',base+'C']};
+    if(cov==='SM') return {rows:[base+'E','Z'+base+'PE',base+(fl?'D':'CD')]};
+    if(cov==='C')  return {rows:['C'+base+'C','C'+base+'C',base+'FC']};
+    if(cov==='CM') return {rows:['C'+base+'CE','C'+base+'CE',base+(fl?'FD（FCDの資料もあり）':'FCD')]};
+    return null;
+  }
+  const a = ALT[pre]; if(!a) return null;
+  return {rows:a.map(x=>x?x+num:'該当なし'), note: /^UEL/.test(pre)?'偏心カラー形は軸受の総幅寸法がメーカーで異なる。':/^A[SE]|^AS/.test(pre)?'軽量シリーズは各社で仕様が異なる場合あり。':''};
+}
+function altCard(hit, cov){
+  const r = alts(hit, cov);
+  const ntn = (cov?cov+'-':'')+hit+(STD.test((hit.match(/^([A-Z]+?)(?:X|\d)\d{2}$/)||[])[1]||'')?'D1':'');
+  if(!r) return `<div class="tbl-wrap" style="margin-top:8px;"><table style="min-width:0;"><tbody><tr><td>他メーカー相当品</td><td style="font-size:12px;">対照データなし（メーカーへ確認）</td></tr></tbody></table></div>`;
+  return `<div style="margin-top:10px;font-size:13px;font-weight:700;color:var(--primary);">他メーカーの相当品（互換）</div>
+   <div class="tbl-wrap"><table style="min-width:0;"><thead><tr><th>メーカー</th><th>呼び番号</th></tr></thead><tbody>
+    <tr><td>NTN・NSK（現行）</td><td style="font-weight:700;">${ntn}</td></tr>
+    ${r.rows.map((x,i)=>`<tr><td>${MK[i]}</td><td style="font-weight:700;">${x}</td></tr>`).join('')}
+   </tbody></table></div>
+   <p style="font-size:11px;color:var(--muted);margin-top:4px;">${r.note?r.note+'<br>':''}取付寸法（心高・ボルト穴など）は同じでも、カバー形状・シール・グリースは各社で異なります。発注前に各社カタログで確認してください。</p>`;
+}
+// 他メーカーの呼び番号 → NTNに読み替え
+function fromOther(q, cov){
+  for(const [n,a] of Object.entries(ALT)) for(const x of a){
+    if(x && new RegExp('^'+x+'((?:X|\\d)\\d{2})$').test(q) && !D.some(e=>e.u.some(u=>key(u)===q)))
+      return {q:q.replace(new RegExp('^'+x),n), cov};
+  }
+  const m = q.match(/^(C|Z)?(U[CK](?:P|F|FL|FC|FS|T)(?:X|\d)\d{2})(FCD|FC|FD|CD|CE|PE|P|C|E|D)$/); if(!m) return null;
+  const [_,lead,base,suf]=m; let c='';
+  if(lead==='Z') c = suf==='PE'?'SM':suf==='P'?'S':'';
+  else if(lead==='C' || cov==='C') c = suf==='CE'?'CM':suf==='C'?'C':'';
+  else c = {C:'S',E:'SM',CD:'SM',D:'SM',FC:'C',FCD:'CM',FD:'CM'}[suf]||'';
+  return c ? {q:base, cov:c} : null;
+}
 
 function parseQ(raw){
   let q=norm(raw), adp='', cov='', d1=false;
@@ -70,6 +121,7 @@ function detail(e, hit, info){
        ${others.length?`<tr><td>同じ寸法の形式</td><td>${others.join('、')}</td></tr>`:''}
        ${e.cov.length?`<tr><td>カバー付き</td><td style="font-size:12px;">${e.cov.join('、')}</td></tr>`:''}
      </tbody></table></div>
+     ${altCard(hit, info&&info.cov)}
      <p style="font-size:11px;color:var(--muted);margin-top:6px;">記号の位置はカタログの寸法図を参照。インサート軸受の「D1」は給油式（グリースニップル付き）。</p>
    </div></div>`;
 }
@@ -87,10 +139,11 @@ function bindRows(box, target, info){
 
 function search(){
   const raw=$('us-q').value, out=$('us-res'), dt=$('us-det'); dt.innerHTML='';
-  if(!norm(raw)){ out.innerHTML='<p style="font-size:12px;color:var(--muted);">例：UCP205、C-UCP207D1、UKP210+H2310、UCF208、UCFL206、UC205（軸受から探す）</p>'; return; }
-  const info=parseQ(raw), q=info.q;
+  if(!norm(raw)){ out.innerHTML='<p style="font-size:12px;color:var(--muted);">例：UCP205、C-UCP207D1、UKP210+H2310、UCF208、UC205（軸受から探す）。他メーカー品番（UCP205C、CUCP207C、UCPH205 など）も可</p>'; return; }
+  let info=parseQ(raw), q=info.q, conv='';
+  if(!D.some(e=>e.u.some(x=>key(x)===q||x===q))){ const o=fromOther(q, info.cov); if(o){ conv=`他メーカー品番 <b>${norm(raw)}</b> → NTN <b>${o.cov?o.cov+'-':''}${o.q}</b> として表示`; info={...info, q:o.q, cov:o.cov}; q=o.q; } }
   const exact=[]; D.forEach(e=>e.u.forEach(x=>{ if(key(x)===q || x===q) exact.push([e,x]); }));
-  if(exact.length){ out.innerHTML=''; dt.innerHTML=exact.map(([e,h])=>detail(e,h,info)).join(''); return; }
+  if(exact.length){ out.innerHTML=conv?`<div style="padding:8px;border-radius:8px;background:#fef3c7;font-size:12px;">${conv}</div>`:''; dt.innerHTML=exact.map(([e,h])=>detail(e,h,info)).join(''); return; }
   // インサート軸受の番号で探す（UC205 など）
   const byB=D.filter(e=>bkey(e.brg)===q || (e.u.some(x=>/^AELPB/.test(x)) && bkey(e.brg).replace(/^AS/,'AEL')===q)).map(e=>[e,e.u[0]]);
   if(byB.length){ out.innerHTML=`<div style="font-size:13px;font-weight:700;color:var(--primary);margin-bottom:4px;">軸受 ${q} を使うユニット ${byB.length}件</div>`+listTable(byB); bindRows(out,'us-det',info); return; }
@@ -168,6 +221,20 @@ function init(){
        ${ex('07','内径番号（07×5＝軸径35mm）')}
        ${ex('D1','給油式（グリースニップル付き）')}
      </tbody></table></div></div></div>
+     <div class="content-card"><div class="card-header">他メーカーとの互換（UCP205 の例）</div><div class="card-body">
+       <div style="font-size:12px;margin-bottom:6px;">UCP・UCF・UCFL・UCFC・UCT など標準形は<b>各社とも同じ呼び番号</b>で取付寸法も同じ（JIS規格）。違うのはカバー・給油などの記号だけ。</div>
+       <div class="tbl-wrap"><table style="min-width:0;font-size:12px;"><thead><tr><th>仕様</th><th>NTN・NSK</th><th>旭精工・不二越</th><th>FYH・Koyo</th><th>NSK旧記号</th></tr></thead><tbody>
+        <tr><td>カバーなし</td><td>UCP205D1</td><td>UCP205</td><td>UCP205</td><td>UCP205</td></tr>
+        <tr><td>鋼板カバー 両側開き</td><td>S-UCP205D1</td><td>UCP205C</td><td>UCP205C</td><td>ZUCP205P</td></tr>
+        <tr><td>鋼板カバー 片側閉じ</td><td>SM-UCP205D1</td><td>UCP205E</td><td>UCP205CD</td><td>ZUCP205PE</td></tr>
+        <tr><td>鋳鉄カバー 両側開き</td><td>C-UCP205D1</td><td>CUCP205C</td><td>UCP205FC</td><td>CUCP205C</td></tr>
+        <tr><td>鋳鉄カバー 片側閉じ</td><td>CM-UCP205D1</td><td>CUCP205CE</td><td>UCP205FCD</td><td>CUCP205CE</td></tr>
+        <tr><td>心高ピロー</td><td>UCHP205</td><td>UCPH205</td><td>UCPH205</td><td>UCPH205</td></tr>
+        <tr><td>狭幅ピロー</td><td>UCUP205</td><td>UCPA205</td><td>UCPA205</td><td>UCPA205</td></tr>
+        <tr><td>偏心カラー</td><td>UELP205</td><td>UGP205</td><td>NAP205</td><td>EWP205</td></tr>
+       </tbody></table></div>
+       <p style="font-size:11px;color:var(--muted);margin-top:4px;">フランジ形のFYH片側閉じは「D」「FD」。D1：NTN・NSKの給油式記号（旭精工・FYHは給油式が標準で記号なし）。偏心カラー形は軸受の総幅がメーカーで異なる。出典：旭精工 技術資料「各社呼び番号対照表」、販売店資料。</p>
+     </div></div>
      <div class="content-card"><div class="card-header">インサート軸受の形式</div><div class="card-body"><div class="tbl-wrap"><table style="min-width:0;"><tbody>
        ${ex('UC','円筒穴・止めねじで軸に固定')}
        ${ex('UK','テーパ穴・アダプタ（H23xx）で軸に固定。軸径はアダプタで決まる（例 UKP210+H2310 → 軸径45）')}
